@@ -50,13 +50,10 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
       - name: Create or update the CloudFormation stack
-        env:
-          MY_IP: ${{ vars.MY_IP }}
         run: |
           aws cloudformation deploy \
             --stack-name agentic-ai-app \
             --template-file infra/app.yml \
-            --parameter-overrides MyIp="$MY_IP" \
             --no-fail-on-empty-changeset
       - name: Read stack outputs
         id: stack
@@ -115,9 +112,9 @@ jobs:
           docker pull -q $IMAGE
           OPENAI_API_KEY=\$(aws ssm get-parameter --region $AWS_REGION --name /agentic-ai/OPENAI_API_KEY --with-decryption --query Parameter.Value --output text)
           export OPENAI_API_KEY
-          docker run -d --name agentic-ai --restart unless-stopped -p 8501:8501 -e OPENAI_API_KEY $IMAGE
+          docker run -d --name agentic-ai --restart unless-stopped -p 80:8501 -e OPENAI_API_KEY $IMAGE
           for i in \$(seq 1 30); do
-            curl -fs http://localhost:8501/_stcore/health && exit 0
+            curl -fs http://localhost/_stcore/health && exit 0
             sleep 5
           done
           docker logs agentic-ai
