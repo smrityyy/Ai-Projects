@@ -1,3 +1,0 @@
--r requirements.txt
-datasets>=5.2.0
-pytest>=8
