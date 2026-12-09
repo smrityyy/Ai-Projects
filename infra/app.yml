@@ -2,10 +2,6 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: Image registry and server for the Agentic AI app (deployed by GitHub Actions)
 
 Parameters:
-  MyIp:
-    Type: String
-    AllowedPattern: '^(\d{1,3}\.){3}\d{1,3}/32$'
-    ConstraintDescription: Use your public IPv4 address followed by /32
   LatestAmi:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
@@ -22,12 +18,12 @@ Resources:
   SecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: Streamlit access from my IP only
+      GroupDescription: Public web access to the app
       SecurityGroupIngress:
         - IpProtocol: tcp
-          FromPort: 8501
-          ToPort: 8501
-          CidrIp: !Ref MyIp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
 
   Server:
     Type: AWS::EC2::Instance
@@ -51,4 +47,4 @@ Outputs:
   InstanceId:
     Value: !Ref Server
   AppUrl:
-    Value: !Sub http://${Server.PublicIp}:8501
+    Value: !Sub http://${Server.PublicIp}
